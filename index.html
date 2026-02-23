@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tamil Nadu E-Waste Facility Locator</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f1fdf3;
+      margin: 0;
+      padding: 0;
+      cursor: url('leaf-cursor-32x32.png') 0 0, auto;
+    }
+
+    select, input, button, textarea, label, option {
+      cursor: url('leaf-cursor-32x32.png') 0 0, auto;
+    }
+
+    .leaflet-container {
+      cursor: url('leaf-cursor-32x32.png') 0 0, auto !important;
+    }
+
+    header {
+      background: #2e7d32;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    #news-ticker {
+      background-color: #dcedc8;
+      color: #2e7d32;
+      padding: 10px;
+      font-weight: bold;
+      font-size: 18px;
+      text-align: center;
+      animation: fade 0.5s ease-in-out;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    main {
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    select, input, button, textarea {
+      padding: 10px;
+      margin: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      width: calc(100% - 20px);
+    }
+
+    button {
+      background: #4caf50;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #388e3c;
+    }
+
+    #map {
+      height: 400px;
+      width: 100%;
+      border: 2px solid #4caf50;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .facility {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-left: 6px solid #2e7d32;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .add-link {
+      text-align: center;
+      margin: 15px;
+    }
+
+    .add-link a {
+      text-decoration: none;
+      font-weight: bold;
+      color: #2e7d32;
+      font-size: 18px;
+    }
+
+    #credits {
+      font-weight: bold;
+      margin: 20px 0;
+      color: #2e7d32;
+      font-size: 18px;
+      text-align: center;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .footer {
+      background: #2e7d32;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      margin-top: 30px;
+    }
+
+    .card-section {
+      margin-top: 30px;
+    }
+
+    .card-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      width: 250px;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .card-text {
+      padding: 15px;
+    }
+  </style>
+</head>
+<body>
+  <header><h1>Tamil Nadu E-Waste Facility Locator</h1></header>
+  <div id="news-ticker"><span id="ticker-text">♻️ Reduce. Reuse. Recycle. ♻️</span></div>
+
+  <main>
+    <div style="text-align:center;">
+      <select id="city" onchange="onCityChange()">
+        <option value="">Select City</option>
+      </select>
+      <select id="item">
+        <option value="">Select Item</option>
+      </select>
+      <button onclick="searchFacilities()">Search</button>
+    </div>
+
+    <div id="map"></div>
+
+    <div id="credits">
+      🌿 Your Green Credits: <span id="creditPoints">0</span> points
+    </div>
+
+    <div id="results"></div>
+
+    <div class="add-link">
+      <a href="add_facility.html">➕ Add New Facility</a>
+    </div>
+
+    <section class="card-section">
+      <h2>Why E-Waste Recycling Matters</h2>
+      <div class="card-container">
+        <div class="card">
+          <img src="image_1.jpg" alt="E-Waste">
+          <div class="card-text">
+            <h3>Save Earth</h3>
+            <p>Reduce harmful landfill waste and protect natural resources.</p>
+          </div>
+        </div>
+        <div class="card">
+          <img src="image_2.jpg" alt="Recycling Center">
+          <div class="card-text">
+            <h3>Proper Disposal</h3>
+            <p>Locate certified facilities and avoid illegal dumping.</p>
+          </div>
+        </div>
+        <div class="card">
+          <img src="image_3.jpg" alt="E-Waste Workers">
+          <div class="card-text">
+            <h3>Support Jobs</h3>
+            <p>Boost the recycling economy by supporting green jobs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 E-Waste Facility Locator. All rights reserved.</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    const slogans = [
+      "♻️ Reduce. Reuse. Recycle. ♻️",
+      "🌱 A cleaner Tamil Nadu starts with you!",
+      "🔌 Dispose E-Waste Responsibly!",
+      "🌍 Go Green – Save Earth!",
+      "📱 Drop gadgets, not nature!",
+      "💚 Green action for a clean future!"
+    ];
+    let sloganIndex = 0;
+    setInterval(() => {
+      sloganIndex = (sloganIndex + 1) % slogans.length;
+      const textEl = document.getElementById("ticker-text");
+      textEl.style.opacity = 0;
+      setTimeout(() => {
+        textEl.textContent = slogans[sloganIndex];
+        textEl.style.opacity = 1;
+      }, 300);
+    }, 2000);
+
+    const facilities = [
+  {name:"M/s Tritech Systems", city:"Chennai", address:"Porur", lat:13.0323, lng:80.1588, items:["laptop","mobile","battery"]},
+  {name:"M/s Aer World Wide", city:"Tiruvallur", address:"Elanthanjeri", lat:13.1533, lng:80.2330, items:["battery"]},
+  {name:"M/s Green E-Waste", city:"Chennai", address:"Ayanambakkam", lat:13.0843, lng:80.1719, items:["mobile","charger","router"]},
+  {name:"M/s Abishek Enterprises", city:"Chennai", address:"Ambattur", lat:13.1085, lng:80.1603, items:["battery","computer","mouse"]},
+  {name:"M/s JADG India E-Waste Recyclers", city:"Tiruvallur", address:"Kollur", lat:13.1968, lng:79.9642, items:["cables","monitor","tv"]},
+  {name:"M/s Shri Raam Recycling", city:"Tiruvallur", address:"Gummidipoondi SIDCO", lat:13.4074, lng:80.1030, items:["laptop","keyboard","battery"]},
+  {name:"M/s Virogreen India", city:"Tiruvallur", address:"Gummidipoondi", lat:13.4124, lng:80.1105, items:["tablet","mouse","battery"]},
+  {name:"M/s Trishyiraya Recycling", city:"Chennai", address:"Tambaram", lat:12.9249, lng:80.1275, items:["tv","battery","mobile"]},
+  {name:"M/s K.S. Traders", city:"Chennai", address:"Thiruneermalai", lat:12.9687, lng:80.0723, items:["fridge","tv","battery"]},
+  {name:"M/s SEZ Recycling", city:"Chengalpattu", address:"Mahindra World City", lat:12.6962, lng:80.0136, items:["printer","mobile","cables"]},
+  {name:"M/s Leela Traders", city:"Chengalpattu", address:"MM Nagar", lat:12.7050, lng:80.0120, items:["battery"]},
+  {name:"M/s Enviro Metals Recyclers", city:"Sriperumbudur", address:"Oragadam", lat:12.8311, lng:79.9740, items:["mobile"]},
+  {name:"M/s Gems Recycling", city:"Kancheepuram", address:"Neervallur", lat:12.8700, lng:79.7890, items:["printer"]},
+  {name:"M/s INAA Enterprises", city:"Sriperumbudur", address:"Thirumudivakkam", lat:12.9400, lng:80.0600, items:["battery"]},
+  {name:"M/s Victory Recovery", city:"Tiruvallur", address:"Kannur Village", lat:13.1080, lng:79.9650, items:["tv"]},
+  {name:"M/s Southern Alloys", city:"Tiruvallur", address:"Kakallur", lat:13.1460, lng:79.9410, items:["mobile"]},
+  {name:"M/s Micro E-Waste Recyclers", city:"Tiruchirappalli", address:"Varaganeri", lat:10.8050, lng:78.6856, items:["tv"]},
+  {name:"M/s Green India Recyclers", city:"Coimbatore", address:"Soolakal Village", lat:11.0079, lng:76.9500, items:["mobile"]},
+  {name:"M/s Green Era Recyclers", city:"Coimbatore", address:"Edayarpalayam", lat:11.0176, lng:76.9561, items:["laptop"]},
+  {name:"M/s Madurai GreenTech", city:"Madurai", address:"K.K. Nagar", lat:9.9252, lng:78.1198, items:["mobile","battery"]},
+  {name:"M/s S.P.P. Enterprises", city:"Sriperumbudur", address:"Mambakkam village", lat:12.8315, lng:79.9750, items:["printer","computer"]},
+  {name:"M/s A.K Enterprises", city:"Chennai", address:"Velachery", lat:12.9780, lng:80.2200, items:["mobile","battery","computer"]},
+  {name:"M/s TN Eco Solutions", city:"Salem", address:"Gugai", lat:11.6530, lng:78.1460, items:["mobile","tv","battery"]},
+  {name:"M/s Safe Earth Recyclers", city:"Vellore", address:"Katpadi", lat:12.9634, lng:79.1455, items:["printer","mouse"]},
+  {name:"M/s Earthcare Recyclers", city:"Erode", address:"Bhavani", lat:11.4470, lng:77.6841, items:["laptop","mobile","battery"]}
+];
+
+    const map = L.map('map').setView([11.1271, 78.6569], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    let markers = [];
+    const itemPoints = { battery: 5, laptop: 15, mobile: 10, tv: 20, printer: 12, fridge: 25 };
+    let totalCredits = 0;
+
+    function onCityChange() {
+      const ct = document.getElementById("city").value;
+      const itemEl = document.getElementById("item");
+      itemEl.innerHTML = '<option value="">Select Item</option>';
+      const pool = new Set();
+      facilities.forEach(f => { if (f.city === ct) f.items.forEach(i => pool.add(i)); });
+      Array.from(pool).sort().forEach(i => {
+        itemEl.innerHTML += `<option>${i}</option>`;
+      });
+    }
+
+    function showMarkers(list) {
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+      list.forEach(f => {
+        const m = L.marker([f.lat, f.lng]).addTo(map)
+          .bindPopup(`<strong>${f.name}</strong><br>${f.address}, ${f.city}<br>Accepts: ${f.items.join(", ")}`);
+        markers.push(m);
+      });
+      map.setView(list.length ? [list[0].lat, list[0].lng] : [11.1271, 78.6569], list.length ? 12 : 7);
+    }
+
+    function searchFacilities() {
+      const ct = document.getElementById("city").value;
+      const it = document.getElementById("item").value;
+      const filtered = facilities.filter(f => (!ct || f.city === ct) && (!it || f.items.includes(it)));
+
+      totalCredits = filtered.reduce((acc, f) => {
+        return acc + f.items.reduce((sum, item) => sum + (itemPoints[item] || 0), 0);
+      }, 0);
+      document.getElementById("creditPoints").textContent = totalCredits;
+
+      const r = document.getElementById("results");
+      r.innerHTML = filtered.length
+        ? filtered.map(f => `
+          <div class="facility">
+            <i class="fas fa-recycle"></i> <strong>${f.name}</strong><br>
+            <i class="fas fa-map-marker-alt"></i> ${f.address}, ${f.city}, Tamil Nadu<br>
+            <i class="fas fa-box"></i> Accepts: ${f.items.join(", ")}<br>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}" target="_blank">📍 Get Directions</a>
+          </div>
+        `).join('')
+        : "<p>No facilities found.</p>";
+      showMarkers(filtered);
+    }
+
+    const citySet = new Set(facilities.map(f => f.city));
+    const citySelect = document.getElementById("city");
+    Array.from(citySet).sort().forEach(c => {
+      citySelect.innerHTML += `<option>${c}</option>`;
+    });
+
+    showMarkers([]);
+  </script>
+</body>
+</html>

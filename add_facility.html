@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add New Facility</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f9fff9;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #2e7d32;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    main {
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2e7d32;
+    }
+
+    form {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 12px;
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      width: 100%;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #388e3c;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .back-link a {
+      color: #2e7d32;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Add New E-Waste Facility</h1>
+  </header>
+
+  <main>
+    <h2>Facility Information</h2>
+    <form onsubmit="handleSubmit(event)">
+      <label for="name">Facility Name:</label>
+      <input type="text" id="name" required />
+
+      <label for="city">City:</label>
+      <input type="text" id="city" required />
+
+      <label for="address">Address:</label>
+      <textarea id="address" rows="3" required></textarea>
+
+      <label for="items">Accepted Items (comma-separated):</label>
+      <input type="text" id="items" placeholder="e.g. battery, mobile, laptop" required />
+
+      <button type="submit">Submit</button>
+    </form>
+
+    <div class="back-link">
+      <p><a href="index.html">← Back to Home</a></p>
+    </div>
+  </main>
+
+  <script>
+    function handleSubmit(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const city = document.getElementById("city").value;
+      const address = document.getElementById("address").value;
+      const items = document.getElementById("items").value;
+
+      // Show preview message
+      alert("Facility Submitted:\n" +
+        "Name: " + name + "\n" +
+        "City: " + city + "\n" +
+        "Address: " + address + "\n" +
+        "Items: " + items + "\n\n(This will be saved to database in future)"
+      );
+
+      // Redirect to home
+      window.location.href = "index.html";
+    }
+  </script>
+
+</body>
+</html>
